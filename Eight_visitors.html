@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Eight visitors</title>
+<style>
+body{font:17px/1.45 Arial,sans-serif;margin:0 auto;padding:20px;max-width:1240px;color:#1b2330;background:#f6f5f1}
+h1{margin:0 0 8px}h2{margin:36px 0 6px}h3{margin:0 0 8px;font-size:18px}p{max-width:68ch;margin:8px 0}
+button{font:inherit;padding:9px 14px;border:0;border-radius:6px;background:#23272b;color:#fff;cursor:pointer}
+.v button{background:#fff;color:#1b2330;border:1px solid #6a7078}
+#score{font-size:22px;font-weight:bold;background:#fff;border-left:8px solid #e0a526;padding:12px 16px;max-width:none}
+#all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:16px}
+.v{background:#fff;border:1px solid #c9ccd0;border-radius:8px;padding:14px;box-sizing:border-box}.v p{font-size:16px}
+.win{overflow:hidden;height:250px;width:240px;border:1px solid #c9ccd0;background:#fff}iframe{border:0;background:#fff;transform-origin:0 0}
+b.yes{color:#17663a}b.no{color:#9b1c1c}
+input[type=number]{font:inherit;width:90px;padding:6px}#room{overflow:auto;border:2px solid #23272b;margin-top:12px;background:#ddd}#room iframe{display:block}
+textarea{font:15px monospace;width:100%;box-sizing:border-box}
+</style></head>
+<body>
+<h1>Eight visitors</h1>
+<p>Each visitor opens <b>Night_bus.html</b> from this folder and does three things: finds the <b>box</b> and types the stop number, presses the <b>button</b> Show buses, and reads the <b>answer</b> about the N4. The answer is whole when four things can be read or heard: the line, where it goes, the time, and if it runs tonight.</p>
+<p>The visitors are simulated. They follow fixed rules. They are a quick first test, and real people come after them.</p>
+<p><button id="send">Send the visitors</button></p>
+<p id="score" role="status">Nobody has looked yet. Write down your guess first.</p>
+<div id="all"></div>
+
+<h2 id="hand" tabindex="-1">Try it by hand</h2>
+<p id="say">Choose a visitor above, or type any width. Then use the page below yourself.</p>
+<p><label for="wide">Width of the screen, in pixels</label> <input id="wide" type="number" min="240" max="1600" value="360">
+<label><input id="big" type="checkbox"> Letters twice as large</label>
+<button id="open">Open the page at this width</button></p>
+<div id="room"></div>
+
+<h2>If no visitor answers</h2>
+<p>Look first if all files lie unpacked in one folder. If they do, copy the whole code of your page into this box.</p>
+<p><label for="code">The code of my page</label></p><textarea id="code" rows="4"></textarea>
+<p><button id="paste">Send the visitors to this code</button></p>
+<script>
+const EYES=' Type 214 and press Show buses. What do you read about the N4?';
+const V=[{id:1,t:'A large screen',w:1280,stop:'214',say:EYES},{id:2,t:'A tablet',w:700,stop:'214',say:EYES},{id:3,t:'A phone',w:360,stop:'214',say:EYES},{id:4,t:'An old, small phone',w:320,stop:'214',say:EYES},{id:5,t:'A phone, letters twice as large',w:360,stop:'214',letters:1,say:EYES},{id:6,t:'A phone, at stop 305',w:360,stop:'305',say:EYES.replace('214','305')},{id:7,t:'Only a keyboard',w:1280,stop:'214',keys:1,say:' Click into the box once, then put the mouse away. Type 214 and go on with the Tab key. Before you press Enter, say which button you are on. If Tab jumps over the buttons on a Mac, look in the README.'},{id:8,t:'A screen reader',w:1280,stop:'214',reader:1,say:' A screen reader says the name of each part aloud. You cannot hear it here. Click on the words Stop number, beside the box. Where does the cursor go?'}];
+const S={1:'Stopped at the box.',2:'Stopped at the buttons.',3:'Did not get the whole answer.',done:'Learns that the N4 does not run tonight.',lost:'Could not start. The box, the buttons or the list have lost their id.',none:'No reply. Are all files unpacked in one folder, and is the last line of your page still there?'};
+const $=i=>document.getElementById(i);let got={},line={},win={},code='',turn=0;
+function page(f,after){f.onload=after;if(code)f.srcdoc=code;else f.src='Night_bus.html?'+Date.now()}
+for(const v of V){const d=document.createElement('div');d.className='v';d.innerHTML='<h3>'+v.id+'. '+v.t+'</h3><div class="win"></div><p><b>Has not looked yet.</b></p><p class="more"></p><button>Be visitor '+v.id+'</button>';$('all').append(d);line[v.id]=d.querySelector('b');win[v.id]=d;
+ d.querySelector('button').onclick=()=>{$('wide').value=v.w;$('big').checked=!!v.letters;$('say').textContent='You are visitor '+v.id+': '+v.t.toLowerCase()+'.'+v.say;hand();$('hand').scrollIntoView();$('hand').focus({preventScroll:true})}}
+function hand(){const f=document.createElement('iframe'),big=$('big').checked;f.title='The page, for you to try';f.width=$('wide').value;f.height=560;$('room').replaceChildren(f);page(f,()=>{if(big)f.contentWindow.postMessage({hand:1},'*')})}
+$('open').onclick=()=>{$('say').textContent='The page at '+$('wide').value+' pixels. If it is wider than your window, push it sideways.';hand()};
+function go(){got={};const now=++turn;$('score').textContent='They are on their way.';for(const v of V){const d=win[v.id],f=document.createElement('iframe'),k=Math.min(1,240/v.w);f.title=v.t;f.width=v.w;f.height=Math.round(250/k);f.style.transform='scale('+k+')';line[v.id].textContent='On the way.';line[v.id].className='';d.querySelector('.more').textContent='';
+ d.querySelector('.win').replaceChildren(f);page(f,()=>f.contentWindow.postMessage({visitor:{id:v.id,w:v.w,stop:v.stop,letters:v.letters,keys:v.keys,reader:v.reader,turn:now}},'*'));setTimeout(()=>{if(now===turn&&!got[v.id])put({id:v.id,step:'none',turn:now})},8000)}}
+function put(r){if(r.turn!==turn)return;got[r.id]=r;line[r.id].textContent=S[r.step];line[r.id].className=r.step==='done'?'yes':'no';if('second' in r)win[r.id].querySelector('.more').textContent=r.second?'Learns where else to go.':'Does not learn where else to go.';
+ const g=Object.values(got);if(g.length===8){const two=g.some(x=>'second' in x);$('score').textContent=g.filter(x=>x.step==='done').length+' of 8 learn if the bus comes.'+(two?' '+g.filter(x=>x.second).length+' of 8 learn where else to go.':'');document.title=$('score').textContent}}
+addEventListener('message',e=>{if(e.data&&e.data.night)put(e.data.night)});
+$('send').onclick=()=>{code='';go()};$('paste').onclick=()=>{code=$('code').value;go()};
+</script></body></html>

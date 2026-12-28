@@ -1,0 +1,35 @@
+Hello,
+
+your page is in use. Idris went to the stop this afternoon and tried it, and he has written to me again: "Now I know that no bus comes. Fine. But where do I go?"
+
+The N4 does not run tonight either, because the driver is still ill. So I have written one more button. Next to stop 214 there is another stop, number 230, and a bus still leaves from there tonight. The button shows people the way. On my screen it works.
+
+Can you put it into the page and send your eight visitors? Their page has a second count for this button. I would like to have it in use before the last bus tonight. Write to me what you did with my piece, please. I want to do the next one well by myself.
+
+Annika
+
+
+1. THIS GOES INTO THE PAGE, JUST ABOVE THE LINE "Do not change anything below this line":
+
+<div id="where-else">?</div>
+<p id="other" aria-live="polite"></p>
+<script>
+const elsewhere = {
+  "214": "Stop 230, Old Bridge. 4 minutes on foot, along the main road with street lights. The N2 to Long Meadow leaves at 1:45.",
+  "305": "Stop 230, Old Bridge. 6 minutes on foot, along the main road with street lights. The N2 to Universitätskrankenhaus leaves at 1:45."
+};
+document.getElementById("where-else").addEventListener("click", function () {
+  const stop = document.getElementById("stop-number").value.trim();
+  document.getElementById("other").textContent = elsewhere[stop] || "Type your stop number first.";
+});
+document.getElementById("clear").addEventListener("click", function () { document.getElementById("other").textContent = ""; });
+</script>
+
+
+2. THIS GOES INTO THE STYLES, JUST ABOVE THE LINE </style>:
+
+#where-else { width: 36px; padding: 8px 0; text-align: center; background: #1d3f72; color: #ffffff; }
+#other { width: 560px; }
+
+
+Please leave the two names where-else and other as they are, and the part between <script> and </script> too. The visitors look for them.
